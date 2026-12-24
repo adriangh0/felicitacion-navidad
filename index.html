@@ -1766,73 +1766,162 @@
       }
 
       /* ============================================================
-         WEB AUDIO SYNTHESIZER (FESTIVE MUSIC BOX + SFX)
+         WEB AUDIO ENGINE (SYNTH + DECODED MP3 BUFFER FOR BELÉN)
          ============================================================ */
       const SoundEngine = (() => {
         let ctx = null;
         let masterGain = null;
+        let belenGain = null;
         let musicTimer = null;
         let currentTrack = null;
         let noteIdx = 0;
 
-        // Real MP3 track for the Portal de Belén passage ("Palillos y Panderos" — Niña Pastori)
-        const belenAudio = new Audio('belen.mp3');
-        belenAudio.loop = true;
-        belenAudio.preload = 'auto';
-        belenAudio.volume = 0.78;
-        let belenMp3Failed = false;
-        let belenUnlocked = false;
-        belenAudio.addEventListener('error', () => {
-          belenMp3Failed = true;
-          if (currentTrack === 'nativity' && !musicTimer && state.screen === 'stage') {
-            scheduleNextNote();
-          }
-        });
+        // Primary MP3 playback via Web Audio AudioBuffer (100% immune to iOS/Chrome delayed-autoplay blocks!)
+        const belenUrl = new URL('belen.mp3', window.location.href).href;
+        let belenArrayBuf = null;
+        let belenBuffer = null;
+        let belenDecoding = false;
+        let belenSource = null;
+        let belenOffsetSec = 0;
+        let belenStartCtxTime = 0;
+        let useHtmlAudio = false;
+        let belenAllFailed = false;
 
-        function unlockBelenAudio() {
-          if (belenUnlocked || belenMp3Failed) return;
-          if (currentTrack === 'nativity') {
-            belenUnlocked = true;
-            return;
-          }
-          belenAudio.muted = true;
-          const p = belenAudio.play();
-          if (p && typeof p.then === 'function') {
-            p.then(() => {
-              if (currentTrack !== 'nativity') {
-                belenAudio.pause();
-                try { belenAudio.currentTime = 0; } catch (_) {}
+        // Secondary HTMLAudio fallback (for local file:// where fetch() is blocked by CORS)
+        let belenHtmlAudio = null;
+        function getHtmlAudio() {
+          if (!belenHtmlAudio) {
+            belenHtmlAudio = new Audio('belen.mp3');
+            belenHtmlAudio.loop = true;
+            belenHtmlAudio.preload = 'auto';
+            belenHtmlAudio.volume = 0.82;
+            belenHtmlAudio.addEventListener('error', () => {
+              belenAllFailed = true;
+              if (currentTrack === 'nativity' && !musicTimer && state.screen === 'stage') {
+                scheduleNextNote();
               }
-              belenAudio.muted = !state.audioEnabled;
-              belenUnlocked = true;
-            }).catch(() => {
-              belenAudio.muted = !state.audioEnabled;
             });
+          }
+          return belenHtmlAudio;
+        }
+
+        function startBelenBufferNode() {
+          if (!ctx || !belenBuffer || !belenGain) return;
+          if (belenSource) return; // already playing
+          if (ctx.state === 'suspended') {
+            ctx.resume().catch(() => {});
+          }
+          const src = ctx.createBufferSource();
+          src.buffer = belenBuffer;
+          src.loop = true;
+          src.connect(belenGain);
+          const safeOffset = belenBuffer.duration > 0 ? (belenOffsetSec % belenBuffer.duration) : 0;
+          src.start(0, safeOffset);
+          belenSource = src;
+          belenStartCtxTime = ctx.currentTime;
+        }
+
+        function stopBelenBufferNode(resetOffset) {
+          if (belenSource) {
+            if (!resetOffset && ctx && belenBuffer && belenBuffer.duration > 0) {
+              belenOffsetSec = (belenOffsetSec + Math.max(0, ctx.currentTime - belenStartCtxTime)) % belenBuffer.duration;
+            }
+            try { belenSource.stop(); } catch (_) {}
+            try { belenSource.disconnect(); } catch (_) {}
+            belenSource = null;
+          }
+          if (resetOffset) belenOffsetSec = 0;
+        }
+
+        function decodeBelenIfReady() {
+          if (!ctx || !belenArrayBuf || belenBuffer || belenDecoding) return;
+          belenDecoding = true;
+          let handled = false;
+          const copy = belenArrayBuf.slice(0);
+          const onDecoded = (decoded) => {
+            if (handled) return;
+            handled = true;
+            belenDecoding = false;
+            belenBuffer = decoded;
+            if (currentTrack === 'nativity' && state.screen === 'stage') {
+              stopSynthLoop();
+              syncPlayback();
+            }
+          };
+          const onErr = () => {
+            if (handled) return;
+            handled = true;
+            belenDecoding = false;
+            useHtmlAudio = true;
+            if (currentTrack === 'nativity' && state.screen === 'stage') {
+              syncPlayback();
+            }
+          };
+          try {
+            const p = ctx.decodeAudioData(copy, onDecoded, onErr);
+            if (p && typeof p.then === 'function') {
+              p.then(onDecoded, onErr);
+            }
+          } catch (_) {
+            onErr();
           }
         }
 
+        // Preload belen.mp3 immediately in background so it's decoded well before the Portal de Belén!
+        if (typeof fetch === 'function' && window.location.protocol !== 'file:') {
+          fetch(belenUrl)
+            .then((res) => {
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.arrayBuffer();
+            })
+            .then((buf) => {
+              belenArrayBuf = buf;
+              decodeBelenIfReady();
+            })
+            .catch(() => {
+              useHtmlAudio = true;
+              if (currentTrack === 'nativity' && state.screen === 'stage') {
+                syncPlayback();
+              }
+            });
+        } else {
+          useHtmlAudio = true;
+        }
+
+        function unlockBelenAudio() {
+          ensureCtx();
+          decodeBelenIfReady();
+        }
+
         function syncPlayback() {
-          if (belenMp3Failed) return;
+          if (belenAllFailed) return;
           const shouldPlayBelen =
             state.screen === 'stage' &&
             currentTrack === 'nativity' &&
-            state.audioEnabled &&
             !state.paused &&
             !document.hidden;
 
-          belenAudio.muted = !state.audioEnabled;
-          if (shouldPlayBelen) {
-            const p = belenAudio.play();
-            if (p && typeof p.catch === 'function') {
-              p.catch(() => {
-                if (belenAudio.error) {
-                  belenMp3Failed = true;
-                  if (currentTrack === 'nativity' && !musicTimer) scheduleNextNote();
-                }
-              });
+          if (belenGain && ctx) {
+            belenGain.gain.setTargetAtTime(state.audioEnabled ? 0.86 : 0, ctx.currentTime, 0.05);
+          }
+
+          if (!useHtmlAudio) {
+            if (shouldPlayBelen && belenBuffer) {
+              startBelenBufferNode();
+            } else {
+              stopBelenBufferNode(false);
             }
           } else {
-            if (!belenAudio.paused) belenAudio.pause();
+            const audio = getHtmlAudio();
+            audio.muted = !state.audioEnabled;
+            if (shouldPlayBelen && state.audioEnabled) {
+              const p = audio.play();
+              if (p && typeof p.catch === 'function') {
+                p.catch(() => {});
+              }
+            } else {
+              if (!audio.paused) audio.pause();
+            }
           }
         }
 
@@ -1860,7 +1949,7 @@
           [N.C5, 0.32, N.C4], [N.C5, 0.32, 0], [N.Bb4, 0.32, 0], [N.G4, 0.32, 0], [N.F4, 1.1, N.F3]
         ];
 
-        // Gentle celesta "Noche de Paz" (Silent Night in C major)
+        // Gentle celesta "Noche de Paz" (fallback only if belen.mp3 cannot load)
         const nativityTrack = [
           [N.G4, 0.68, N.C3], [N.A4, 0.28, 0], [N.G4, 0.48, N.G3], [N.E4, 1.25, N.C4],
           [N.G4, 0.68, N.C3], [N.A4, 0.28, 0], [N.G4, 0.48, N.G3], [N.E4, 1.25, N.C4],
@@ -1882,10 +1971,15 @@
             masterGain = ctx.createGain();
             masterGain.gain.value = state.audioEnabled ? 0.34 : 0;
             masterGain.connect(ctx.destination);
+
+            belenGain = ctx.createGain();
+            belenGain.gain.value = state.audioEnabled ? 0.86 : 0;
+            belenGain.connect(ctx.destination);
           }
           if (ctx.state === 'suspended') {
             ctx.resume().catch(() => {});
           }
+          decodeBelenIfReady();
           return ctx;
         }
 
@@ -1980,9 +2074,16 @@
           chord.forEach((f, i) => playBell(f, 2.4, 0.16, i * 0.09));
         }
 
+        function stopSynthLoop() {
+          if (musicTimer) {
+            clearTimeout(musicTimer);
+            musicTimer = null;
+          }
+        }
+
         function scheduleNextNote() {
           if (!currentTrack) return;
-          if (currentTrack === 'nativity' && !belenMp3Failed) return;
+          if (currentTrack === 'nativity' && !belenAllFailed) return;
           const seq = currentTrack === 'nativity' ? nativityTrack : festiveTrack;
           const [melody, dur, bass] = seq[noteIdx % seq.length];
           noteIdx++;
@@ -2002,9 +2103,12 @@
           ensureCtx();
           currentTrack = trackName;
           noteIdx = 0;
-          if (trackName === 'nativity' && !belenMp3Failed) {
-            try { belenAudio.currentTime = 0; } catch (_) {}
-            belenUnlocked = true;
+          if (trackName === 'nativity' && !belenAllFailed) {
+            belenOffsetSec = 0;
+            if (belenHtmlAudio) {
+              try { belenHtmlAudio.currentTime = 0; } catch (_) {}
+            }
+            decodeBelenIfReady();
             syncPlayback();
           } else {
             scheduleNextNote();
@@ -2013,12 +2117,12 @@
 
         function stopTrack() {
           currentTrack = null;
-          if (musicTimer) {
-            clearTimeout(musicTimer);
-            musicTimer = null;
+          stopSynthLoop();
+          stopBelenBufferNode(true);
+          if (belenHtmlAudio) {
+            if (!belenHtmlAudio.paused) belenHtmlAudio.pause();
+            try { belenHtmlAudio.currentTime = 0; } catch (_) {}
           }
-          if (!belenAudio.paused) belenAudio.pause();
-          try { belenAudio.currentTime = 0; } catch (_) {}
         }
 
         document.addEventListener('visibilitychange', syncPlayback);
