@@ -1317,13 +1317,15 @@
               <option value="negro">negro</option>
               <option value="marron" selected>marron</option>
               <option value="rubio">rubio</option>
+              <option value="gris">gris</option>
               <option value="sin pelo">sin pelo</option>
             </select>
           </label>
-          <label class="studio-field">Largo de pelo
+          <label class="studio-field">Tipo de pelo
             <select id="st-peloLargo">
               <option value="largo" selected>largo</option>
               <option value="corto">corto</option>
+              <option value="poco-pelo">poco-pelo</option>
             </select>
           </label>
           <label class="studio-field">Versión
@@ -1396,8 +1398,8 @@
          Valores admitidos para cada invitado:
            - altura:     'baja' | 'baja-media' | 'media' | 'media-alta' | 'alta'
            - tipoCuerpo: 'delgado-normal' | 'delgado-fuerte' | 'normal' | 'normal-fuerte' | 'medio-grande-normal' | 'grande-normal' | 'grande-fuerte'
-           - colorPelo:  'negro' | 'marron' | 'rubio' | 'sin pelo'
-           - peloLargo:  'largo' | 'corto'
+           - colorPelo:  'negro' | 'marron' | 'rubio' | 'gris' | 'sin pelo'
+           - peloLargo:  'largo' | 'corto' | 'poco-pelo'
            - version:    'chica' | 'chico'
            - gafas:      false | 'plata' | 'negras'
            - colorPiel:  'blanco' | 'blanco-medio' | 'moreno-medio' | 'moreno'
@@ -1642,6 +1644,19 @@
           colorPiel: 'blanco',
           colorJersey: 'negro',
           colorBufanda: 'gris',
+          mensaje: 'Con mucho cariño de parte de Adrián'
+        },
+        {
+          nombre: 'Lalo',
+          altura: 'media-alta',
+          tipoCuerpo: 'normal-fuerte',
+          colorPelo: 'gris',
+          peloLargo: 'poco-pelo',
+          version: 'chico',
+          gafas: false,
+          colorPiel: 'moreno-medio',
+          colorJersey: 'beige',
+          colorBufanda: 'negro',
           mensaje: 'Con mucho cariño de parte de Adrián'
         }
       ];
@@ -2036,8 +2051,8 @@
           `<span class="kw">CREATE TABLE</span> <span class="tp">lista_invitados_cerrada</span> (`,
           `  nombre      <span class="tp">VARCHAR</span>(<span class="num">64</span>) <span class="kw">PRIMARY KEY</span>,`,
           `  altura      <span class="tp">ENUM</span>(<span class="str">'baja'</span>,<span class="str">'baja-media'</span>,<span class="str">'media'</span>,<span class="str">'media-alta'</span>,<span class="str">'alta'</span>),`,
-          `  color_pelo  <span class="tp">ENUM</span>(<span class="str">'negro'</span>,<span class="str">'marron'</span>,<span class="str">'rubio'</span>,<span class="str">'sin pelo'</span>),`,
-          `  pelo_largo  <span class="tp">ENUM</span>(<span class="str">'largo'</span>,<span class="str">'corto'</span>),`,
+          `  color_pelo  <span class="tp">ENUM</span>(<span class="str">'negro'</span>,<span class="str">'marron'</span>,<span class="str">'rubio'</span>,<span class="str">'gris'</span>,<span class="str">'sin pelo'</span>),`,
+          `  pelo_largo  <span class="tp">ENUM</span>(<span class="str">'largo'</span>,<span class="str">'corto'</span>,<span class="str">'poco-pelo'</span>),`,
           `  version     <span class="tp">ENUM</span>(<span class="str">'chica'</span>,<span class="str">'chico'</span>),`,
           `  gafas       <span class="tp">ENUM</span>(<span class="str">'sin'</span>,<span class="str">'plata'</span>,<span class="str">'negras'</span>),`,
           `  color_piel  <span class="tp">ENUM</span>(<span class="str">'blanco'</span>,<span class="str">'blanco-medio'</span>,<span class="str">'moreno-medio'</span>,<span class="str">'moreno'</span>)`,
@@ -2787,6 +2802,7 @@
         'marron':   { main: '#573621', deep: '#3b2213', hi: '#825537', brow: '#3f2414', bald: false },
         'marrón':   { main: '#573621', deep: '#3b2213', hi: '#825537', brow: '#3f2414', bald: false },
         'rubio':    { main: '#d8a748', deep: '#ae7f26', hi: '#f4d685', brow: '#997024', bald: false },
+        'gris':     { main: '#9ca5b4', deep: '#717a8a', hi: '#d0d7e3', brow: '#6c7482', bald: false },
         'sin pelo': { main: '#000',    deep: '#000',    hi: '#000',    brow: '#523b2c', bald: true }
       };
 
@@ -2822,6 +2838,7 @@
         const hair = HAIR_PALETTES[hairKey] || HAIR_PALETTES['negro'];
         const isFemale = prof.version === 'chica';
         const hairStyle = hair.bald ? 'bald'
+          : (prof.peloLargo === 'poco-pelo') ? 'thin'
           : (prof.peloLargo === 'surfero' || (prof.peloLargo === 'largo' && !isFemale)) ? 'surfer'
           : (prof.peloLargo === 'largo' && isFemale) ? 'long-f'
           : (prof.peloLargo === 'corto' && isFemale) ? 'bob-f'
@@ -3134,6 +3151,44 @@
           c.beginPath();
           c.ellipse(-4, -12, 6.5, 3.2, -0.35, 0, Math.PI * 2);
           c.fill();
+        } else if (hairStyle === 'thin') {
+          // Poco-pelo: soft smooth crown + short side/back fringe around the ear + a few light top strands
+          c.fillStyle = 'rgba(255, 255, 255, 0.20)';
+          c.beginPath();
+          c.ellipse(2, -13, 5.5, 2.5, -0.22, 0, Math.PI * 2);
+          c.fill();
+
+          // Back & side hair fringe wrapping neatly behind/above the ear
+          c.fillStyle = hair.main;
+          c.beginPath();
+          c.moveTo(-20.2, 4);
+          c.quadraticCurveTo(-22.5, -8, -14.5, -16.5);
+          c.quadraticCurveTo(-9, -15.5, -9.5, -8.5);
+          c.quadraticCurveTo(-13.5, -4, -14.5, 3);
+          c.quadraticCurveTo(-16.5, 7, -19.5, 6);
+          c.closePath();
+          c.fill();
+
+          // Subtle soft wispy hair strands on top
+          c.strokeStyle = hair.main;
+          c.lineWidth = 1.9;
+          c.lineCap = 'round';
+          c.beginPath();
+          c.moveTo(-10, -18.5);
+          c.quadraticCurveTo(-5, -23.5, 1, -19.5);
+          c.moveTo(-4, -20.5);
+          c.quadraticCurveTo(2, -24.5, 7, -20.5);
+          c.moveTo(-14, -14.5);
+          c.quadraticCurveTo(-10, -18.5, -5, -16.5);
+          c.stroke();
+
+          // Light silver/highlight glint on the side fringe
+          c.strokeStyle = hair.hi;
+          c.lineWidth = 1.3;
+          c.beginPath();
+          c.moveTo(-18.5, -6);
+          c.quadraticCurveTo(-17, -12, -12.5, -14);
+          c.stroke();
         } else if (hairStyle === 'surfer') {
           c.fillStyle = hair.main;
           c.beginPath();
