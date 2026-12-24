@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>🎄 Feliz Navidad — Código de Adrián</title>
-  <meta name="description" content="Con este código Adrián te felicita la Navidad. Ejecútalo para descubrir tu sorpresa navideña." />
+  <title>🎄 Este código felicita la Navidad</title>
+  <meta name="description" content="Este código felicita la Navidad. Echa un ojo al código y pulsa Ejecútalo para que empiece la felicitación." />
   <meta name="theme-color" content="#070d1f" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1138,8 +1138,8 @@
         <span class="dot"></span>
         <span>navidad-2026 · compilación lista</span>
       </div>
-      <h1>Con este código Adrián te felicita la Navidad</h1>
-      <p>Inspecciona el código fuente y pulsa <strong>Ejecútalo</strong> para arrancar la felicitación.</p>
+      <h1>Este código felicita la Navidad</h1>
+      <p>Echa un ojo al código y pulsa <strong>Ejecútalo</strong> para que empiece la felicitación</p>
     </div>
 
     <div class="ide-shell">
@@ -1195,11 +1195,11 @@
     <div class="list-card">
       <div class="list-header">
         <div class="santa-db-badge">
-          <span>❄</span>
-          <span>SANTA_DB :: Lista Cerrada de Adrián v25.12</span>
+          <span id="list-badge-icon">❄</span>
+          <span id="list-badge-text">SANTA_DB :: Lista Cerrada de Adrián v25.12</span>
         </div>
-        <h2>Introduce tu nombre a ver si estás en la lista</h2>
-        <p>Escribe tu nombre y elige tu perfil precargado para activar tu monigote personalizado.</p>
+        <h2 id="list-title">Introduce tu nombre a ver si estás en la lista</h2>
+        <p id="list-subtitle">Escribe tu nombre y elige tu perfil precargado para activar tu monigote personalizado.</p>
       </div>
 
       <form id="name-form" class="name-form" autocomplete="off">
@@ -1426,6 +1426,7 @@
 
       const LISTA_INVITADOS = [
         {
+          token: 'p9k4m2x7',
           nombre: 'Papá',
           altura: 'media-alta',
           tipoCuerpo: 'grande-fuerte',
@@ -1439,6 +1440,7 @@
           mensaje: 'Con cariño de parte de Adrián!'
         },
         {
+          token: 'm3r8v5n2',
           nombre: 'Mamá',
           altura: 'media',
           tipoCuerpo: 'delgado-normal',
@@ -1452,6 +1454,7 @@
           mensaje: 'Con cariño de parte de Adrián'
         },
         {
+          token: 'r7t2w9q4',
           nombre: 'Rodrigo',
           altura: 'media-alta',
           tipoCuerpo: 'delgado-fuerte',
@@ -1465,6 +1468,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'g5n8b3k6',
           nombre: 'Gonzalo',
           altura: 'media',
           tipoCuerpo: 'normal-fuerte',
@@ -1478,6 +1482,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'e2x6p4m9',
           nombre: 'Eduardo',
           altura: 'media',
           tipoCuerpo: 'normal',
@@ -1491,6 +1496,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'u8c3h7v5',
           nombre: 'Manuel',
           altura: 'media-alta',
           tipoCuerpo: 'normal',
@@ -1504,6 +1510,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'a6z9d2f4',
           nombre: 'Adrián',
           altura: 'media-alta',
           tipoCuerpo: 'grande-fuerte',
@@ -1517,6 +1524,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'j4w7q8s3',
           nombre: 'José Luis',
           altura: 'baja-media',
           tipoCuerpo: 'normal',
@@ -1530,6 +1538,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 's9b2k5r8',
           nombre: 'Jesús',
           altura: 'media',
           tipoCuerpo: 'delgado-normal',
@@ -1543,6 +1552,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián, a ver si te dejas ver más :)'
         },
         {
+          token: 'o3f6m9t2',
           nombre: 'Mario',
           altura: 'media-alta',
           tipoCuerpo: 'normal-fuerte',
@@ -1556,6 +1566,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'l8v4n7c5',
           nombre: 'Lucía',
           altura: 'media',
           tipoCuerpo: 'delgado-normal',
@@ -1569,6 +1580,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián (quiero una vuelta en el ami jajajaj)'
         },
         {
+          token: 'c2h9p6w3',
           nombre: 'Carla',
           altura: 'baja-media',
           tipoCuerpo: 'normal-fuerte',
@@ -1582,6 +1594,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'x5d8r3j7',
           nombre: 'Elsa',
           altura: 'media-alta',
           tipoCuerpo: 'delgado-normal',
@@ -1595,6 +1608,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'q7m2g9v4',
           nombre: 'Adriana López',
           altura: 'media',
           tipoCuerpo: 'medio-grande-normal',
@@ -1608,6 +1622,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'b4k6t8n9',
           nombre: 'Adriana Blanco',
           altura: 'media-alta',
           tipoCuerpo: 'normal-fuerte',
@@ -1621,6 +1636,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'h9s3f5x2',
           nombre: 'Sheila',
           altura: 'media',
           tipoCuerpo: 'normal-fuerte',
@@ -1634,6 +1650,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián (hay pendiente una vuelta en coche jajajaj)'
         },
         {
+          token: 'v6p8w2d4',
           nombre: 'Gabriela',
           altura: 'media',
           tipoCuerpo: 'delgado-normal',
@@ -1647,6 +1664,7 @@
           mensaje: 'Con mucho cariño de parte de Adrián'
         },
         {
+          token: 'n2c7j4k8',
           nombre: 'Lalo',
           altura: 'media-alta',
           tipoCuerpo: 'normal-fuerte',
@@ -1662,13 +1680,21 @@
       ];
 
       /* ============================================================
-         GLOBAL STATE & URL PARAMETERS
+         GLOBAL STATE & URL PARAMETERS (LOCKED PERSONAL INVITE BY ?k=)
          ============================================================ */
       const params = new URLSearchParams(window.location.search);
+      const urlToken = (params.get('k') || '').trim().toLowerCase();
+      const freeListMode = params.get('libre') === '1';
+      const lockedGuest = urlToken
+        ? (LISTA_INVITADOS.find((g) => g.token === urlToken) || null)
+        : null;
+
       const state = {
         screen: 'code',
-        guestName: LISTA_INVITADOS[0].nombre,
-        guestProfile: LISTA_INVITADOS[0],
+        guestName: lockedGuest ? lockedGuest.nombre : LISTA_INVITADOS[0].nombre,
+        guestProfile: lockedGuest || LISTA_INVITADOS[0],
+        lockedGuest,
+        freeListMode,
         audioEnabled: true,
         paused: false,
         simTime: 0,
@@ -2294,8 +2320,41 @@
         bgCanvas.style.opacity = target === 'stage' ? '0' : '0.72';
 
         if (target === 'list') {
-          setTimeout(() => $('name-input').focus(), 320);
           SoundEngine.stopTrack();
+          if (state.lockedGuest) {
+            // Locked personal link (?k=...): hide picker & auto-verify this exact recipient!
+            $('name-form').style.display = 'none';
+            $('guest-picker').classList.remove('show');
+            $('list-badge-icon').textContent = '🔒';
+            $('list-badge-text').textContent = 'SANTA_DB :: Invitación Personal Bloqueada';
+            $('list-title').textContent = 'Comprobando tu invitación personal...';
+            $('list-subtitle').textContent = 'Tu enlace privado está asignado en exclusiva a tu perfil.';
+            setTimeout(() => verifySelectedGuest(state.lockedGuest, true), 260);
+          } else if (!state.freeListMode) {
+            // Opened without a valid personal ?k= token (and without ?libre=1): keep list private!
+            $('name-form').style.display = 'none';
+            $('guest-picker').classList.remove('show');
+            $('list-badge-icon').textContent = '🔒';
+            $('list-badge-text').textContent = 'SANTA_DB :: Acceso por Invitación Privada';
+            $('list-title').textContent = 'Necesitas tu enlace personal';
+            $('list-subtitle').textContent = 'Cada invitación está bloqueada para su destinatario.';
+            $('query-console').innerHTML = [
+              `<div class="term-line"><span class="t-cmd">&gt;</span> VERIFY invite_token FROM url_params;</div>`,
+              `<div class="term-line"><span class="t-warn">[403 FORBIDDEN]</span> Token de invitación personal ausente o no válido.</div>`
+            ].join('');
+            $('result-badge').textContent = '🔒 ENLACE PERSONAL REQUERIDO';
+            $('result-title').textContent = 'Acceso bloqueado';
+            $('result-msg').textContent = 'Abre el enlace personal exacto que te ha enviado Adrián para ver tu felicitación navideña 🎄';
+            $('list-result').classList.add('show', 'denied');
+          } else {
+            // Open testing mode (?libre=1) for Adrián
+            $('name-form').style.display = 'flex';
+            $('list-badge-icon').textContent = '❄';
+            $('list-badge-text').textContent = 'SANTA_DB :: Lista Cerrada (Modo pruebas)';
+            $('list-title').textContent = 'Introduce tu nombre a ver si estás en la lista';
+            $('list-subtitle').textContent = 'Escribe tu nombre y elige tu perfil precargado para activar tu monigote personalizado.';
+            setTimeout(() => $('name-input').focus(), 320);
+          }
         } else if (target === 'stage') {
           startStageAnimation();
         } else {
@@ -2469,7 +2528,7 @@
         pctx.restore();
       }
 
-      function verifySelectedGuest(guest) {
+      function verifySelectedGuest(guest, isTokenLocked = false) {
         if (isQuerying) return;
         SoundEngine.ensureCtx();
         isQuerying = true;
@@ -2484,11 +2543,15 @@
         state.guestName = guest.nombre;
 
         const safeName = escapeHtml(guest.nombre);
-        const hash = miniHash(guest.nombre.toLowerCase());
+        const hash = guest.token || miniHash(guest.nombre.toLowerCase());
+
+        const queryLine = isTokenLocked
+          ? `<span class="t-cmd">&gt;</span> SELECT * FROM lista_invitados_cerrada WHERE token = <span class="str">'0x${escapeHtml(hash)}'</span>;`
+          : `<span class="t-cmd">&gt;</span> SELECT * FROM lista_invitados_cerrada WHERE nombre = <span class="str">'${safeName}'</span>;`;
 
         const lines = [
-          `<span class="t-cmd">&gt;</span> SELECT * FROM lista_invitados_cerrada WHERE nombre = <span class="str">'${safeName}'</span>;`,
-          `<span class="t-dim">&gt;</span> Firma verificada: <span class="t-warn">0x${hash}</span> · Registro encontrado (1 fila)`,
+          queryLine,
+          `<span class="t-dim">&gt;</span> Invitación verificada: <span class="t-warn">0x${escapeHtml(hash)}</span> · Registro encontrado (1 fila)`,
           `<span class="t-ok">[OK]</span> Verificación navideña completada · Preparando tu sorpresa...`,
           `<span class="t-ok">[200 OK]</span> ¡Acceso concedido, ${safeName}! Todo listo para empezar.`
         ];
@@ -2507,6 +2570,9 @@
         setTimeout(() => {
           isQuerying = false;
           $('btn-check').disabled = false;
+          if (isTokenLocked) {
+            $('list-title').textContent = `¡Invitación confirmada, ${guest.nombre}!`;
+          }
           $('result-badge').textContent = '✓ EN LA LISTA DE ADRIÁN';
           $('result-title').textContent = `¡Sí estás en la lista, ${guest.nombre}!`;
           $('result-msg').textContent = `¡Qué alegría tenerte aquí! Pulsa el botón para abrir tu felicitación navideña de Adrián.`;
