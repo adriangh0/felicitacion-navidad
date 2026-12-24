@@ -1775,6 +1775,67 @@
         let currentTrack = null;
         let noteIdx = 0;
 
+        // Real MP3 track for the Portal de Belén passage ("Palillos y Panderos" — Niña Pastori)
+        const belenAudio = new Audio('belen.mp3');
+        belenAudio.loop = true;
+        belenAudio.preload = 'auto';
+        belenAudio.volume = 0.78;
+        let belenMp3Failed = false;
+        let belenUnlocked = false;
+        belenAudio.addEventListener('error', () => {
+          belenMp3Failed = true;
+          if (currentTrack === 'nativity' && !musicTimer && state.screen === 'stage') {
+            scheduleNextNote();
+          }
+        });
+
+        function unlockBelenAudio() {
+          if (belenUnlocked || belenMp3Failed) return;
+          if (currentTrack === 'nativity') {
+            belenUnlocked = true;
+            return;
+          }
+          belenAudio.muted = true;
+          const p = belenAudio.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              if (currentTrack !== 'nativity') {
+                belenAudio.pause();
+                try { belenAudio.currentTime = 0; } catch (_) {}
+              }
+              belenAudio.muted = !state.audioEnabled;
+              belenUnlocked = true;
+            }).catch(() => {
+              belenAudio.muted = !state.audioEnabled;
+            });
+          }
+        }
+
+        function syncPlayback() {
+          if (belenMp3Failed) return;
+          const shouldPlayBelen =
+            state.screen === 'stage' &&
+            currentTrack === 'nativity' &&
+            state.audioEnabled &&
+            !state.paused &&
+            !document.hidden;
+
+          belenAudio.muted = !state.audioEnabled;
+          if (shouldPlayBelen) {
+            const p = belenAudio.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                if (belenAudio.error) {
+                  belenMp3Failed = true;
+                  if (currentTrack === 'nativity' && !musicTimer) scheduleNextNote();
+                }
+              });
+            }
+          } else {
+            if (!belenAudio.paused) belenAudio.pause();
+          }
+        }
+
         // Note frequencies (Hz)
         const N = {
           C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, Bb4: 466.16, B4: 493.88,
@@ -1833,6 +1894,7 @@
           if (masterGain && ctx) {
             masterGain.gain.setTargetAtTime(state.audioEnabled ? 0.34 : 0, ctx.currentTime, 0.06);
           }
+          syncPlayback();
           updateAudioButtons();
         }
 
@@ -1920,6 +1982,7 @@
 
         function scheduleNextNote() {
           if (!currentTrack) return;
+          if (currentTrack === 'nativity' && !belenMp3Failed) return;
           const seq = currentTrack === 'nativity' ? nativityTrack : festiveTrack;
           const [melody, dur, bass] = seq[noteIdx % seq.length];
           noteIdx++;
@@ -1931,12 +1994,21 @@
         }
 
         function startTrack(trackName) {
-          if (currentTrack === trackName) return;
+          if (currentTrack === trackName) {
+            syncPlayback();
+            return;
+          }
           stopTrack();
           ensureCtx();
           currentTrack = trackName;
           noteIdx = 0;
-          scheduleNextNote();
+          if (trackName === 'nativity' && !belenMp3Failed) {
+            try { belenAudio.currentTime = 0; } catch (_) {}
+            belenUnlocked = true;
+            syncPlayback();
+          } else {
+            scheduleNextNote();
+          }
         }
 
         function stopTrack() {
@@ -1945,10 +2017,14 @@
             clearTimeout(musicTimer);
             musicTimer = null;
           }
+          if (!belenAudio.paused) belenAudio.pause();
+          try { belenAudio.currentTime = 0; } catch (_) {}
         }
 
+        document.addEventListener('visibilitychange', syncPlayback);
+
         return {
-          ensureCtx, setMuted, playClick, playCompileOk, playSeedChime,
+          ensureCtx, unlockBelenAudio, syncPlayback, setMuted, playClick, playCompileOk, playSeedChime,
           playTreeBloom, playSurprisePop, playSleighBells, playGiftPops,
           playJumpSparkle, playGiftOpen, playNativityMiracle, startTrack, stopTrack
         };
@@ -2408,6 +2484,7 @@
       });
       $('btn-start-show').addEventListener('click', () => {
         SoundEngine.ensureCtx();
+        SoundEngine.unlockBelenAudio();
         SoundEngine.playCompileOk();
         switchScreen('stage');
       });
@@ -2539,7 +2616,7 @@
           state.nativityJoyTimer = -1;
         }
 
-        if (jumpTo >= T_POINT_END) {
+        if (jumpTo >= T_GIFT_MSG_END) {
           state.triggeredCues.add('nativityMusic');
           SoundEngine.startTrack('nativity');
         } else {
@@ -5338,7 +5415,7 @@
               state.triggeredCues.add('pointStar');
               SoundEngine.playSeedChime();
             }
-            if (t >= T_POINT_END && !state.triggeredCues.has('nativityMusic')) {
+            if (t >= T_GIFT_MSG_END && !state.triggeredCues.has('nativityMusic')) {
               state.triggeredCues.add('nativityMusic');
               SoundEngine.startTrack('nativity');
               if (clock.unlocked) {
@@ -5856,6 +5933,7 @@
       $('btn-pause').addEventListener('click', () => {
         state.paused = !state.paused;
         $('btn-pause').textContent = state.paused ? '▶' : '⏸';
+        SoundEngine.syncPlayback();
         SoundEngine.playClick(state.paused ? 420 : 620);
       });
 
@@ -5892,6 +5970,7 @@
       document.querySelectorAll('.scene-pill').forEach((btn) => {
         btn.addEventListener('click', () => {
           const targetT = parseFloat(btn.dataset.jump || '0');
+          SoundEngine.unlockBelenAudio();
           SoundEngine.playClick(660);
           resetStageState(targetT);
         });
@@ -5984,6 +6063,7 @@
         state.guestName = prof.nombre;
         closeStudio();
         SoundEngine.ensureCtx();
+        SoundEngine.unlockBelenAudio();
         switchScreen('stage');
       });
 
